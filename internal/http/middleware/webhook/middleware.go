@@ -113,9 +113,16 @@ func New( //nolint:funlen,gocognit,gocyclo
 			// sort headers by name
 			slices.SortFunc(rHeaders, func(i, j storage.HttpHeader) int { return strings.Compare(i.Name, j.Name) })
 
+			realIp, err := extractRealIP(r)
+			if err != nil {
+				respondWithError(w, log, http.StatusInternalServerError, err.Error())
+
+				return
+			}
+
 			// and save the request to the storage
 			rID, rErr := db.NewRequest(reqCtx, sID, storage.Request{ //nolint:contextcheck
-				ClientAddr: extractRealIP(r),
+				ClientAddr: realIp,
 				Method:     r.Method,
 				Body:       body,
 				Headers:    rHeaders,
@@ -270,10 +277,16 @@ func extractFullUrl(r *http.Request) string {
 }
 
 // we will trust following HTTP headers for the real ip extracting (priority low -> high).
-var trustHeaders = [...]string{"X-Forwarded-For", "X-Real-IP", "CF-Connecting-IP"} //nolint:gochecknoglobals
+var trustHeaders = [...]string{"X-Forwarded-For"} //nolint:gochecknoglobals
 
-func extractRealIP(r *http.Request) string {
-	var ip string
+func extractRealIP(r *http.Request) (string, error) {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return "", err
+	}
+
+	// use as a fallback
+	ip := host
 
 	for _, name := range trustHeaders {
 		if value := r.Header.Get(name); value != "" {
@@ -291,10 +304,10 @@ func extractRealIP(r *http.Request) string {
 	}
 
 	if net.ParseIP(ip) != nil {
-		return ip
+		return ip, nil
 	}
 
-	return strings.Split(r.RemoteAddr, ":")[0]
+	return "", errors.New("no real ip found")
 }
 
 func sleep(ctx context.Context, d time.Duration) {
