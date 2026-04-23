@@ -52,6 +52,9 @@ type (
 			frontend struct {
 				useLive bool // false to use embedded frontend, true to use live (local)
 			}
+			backend struct {
+				separate bool // use a separate listener for webhook requests
+			}
 			maxRequestPayloadSize uint32
 			autoCreateSessions    bool
 			publicURLRoot         string // public URL root override
@@ -257,6 +260,12 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			Usage:    "use frontend from the local directory instead of the embedded one (useful for development)",
 			OnlyOnce: true,
 		}
+		useSeparateBackendFlag = cli.BoolFlag{
+			Name:     "use-separate-backend",
+			Usage:    "use a separate backend for webhooks",
+			Sources:  cli.EnvVars("HOOKS_SEPARATE"),
+			OnlyOnce: true,
+		}
 	)
 
 	cmd.c = &cli.Command{
@@ -282,6 +291,7 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			opt.redis.dsn = c.String(redisServerDsnFlag.Name)
 			opt.timeouts.shutdown = c.Duration(shutdownTimeoutFlag.Name)
 			opt.frontend.useLive = c.Bool(useLiveFrontendFlag.Name)
+			opt.backend.separate = c.Bool(useSeparateBackendFlag.Name)
 			opt.publicURLRoot = c.String(publicURLRootFlag.Name)
 
 			return cmd.Run(ctx, log)
@@ -303,6 +313,7 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			&redisServerDsnFlag,
 			&shutdownTimeoutFlag,
 			&useLiveFrontendFlag,
+			&useSeparateBackendFlag,
 		},
 		Commands: []*cli.Command{
 			healthcheck.NewCommand(defaultHttpPort),
@@ -453,6 +464,7 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 		db,
 		pubSub,
 		cmd.options.frontend.useLive,
+		cmd.options.backend.separate,
 	)
 
 	server.ShutdownTimeout = cmd.options.timeouts.shutdown // set shutdown timeout
@@ -461,6 +473,14 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 	httpLn, httpLnErr := net.Listen("tcp", fmt.Sprintf("%s:%d", cmd.options.addr, cmd.options.http.tcpPort))
 	if httpLnErr != nil {
 		return fmt.Errorf("HTTP port error (%s:%d): %w", cmd.options.addr, cmd.options.http.tcpPort, httpLnErr)
+	}
+
+	var hookLn net.Listener
+	if cmd.options.backend.separate {
+		hookLn, httpLnErr = net.Listen("tcp", fmt.Sprintf("%s:%d", cmd.options.addr, cmd.options.http.tcpPort+1))
+		if httpLnErr != nil {
+			return fmt.Errorf("HOOK port error (%s:%d): %w", cmd.options.addr, cmd.options.http.tcpPort+1, httpLnErr)
+		}
 	}
 
 	// start HTTP server in separate goroutine
@@ -481,7 +501,7 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 			}(), cmd.options.http.tcpPort)),
 		)
 
-		if err := server.StartHTTP(ctx, httpLn); err != nil {
+		if err := server.StartHTTP(ctx, httpLn, hookLn); err != nil {
 			cancel() // cancel the context on error (this is critical for us)
 
 			log.Error("Failed to start HTTP server", zap.Error(err))

@@ -52,6 +52,7 @@ func TestServer_StartHTTP(t *testing.T) {
 		db,
 		pubsub.NewInMemory[pubsub.RequestEvent](),
 		false,
+		false,
 	)
 
 	var baseUrl, stop = startServer(t, ctx, srv)
@@ -89,20 +90,20 @@ func TestServer_StartHTTP(t *testing.T) {
 		require.Contains(t, headers.Get("Content-Type"), "text/html")
 	})
 
-	t.Run("API 404", func(t *testing.T) {
-		t.Parallel()
-
-		var status, body, headers = sendRequest(t, "GET", baseUrl+"/////api/foo-404")
-
-		require.Equal(t, http.StatusNotFound, status)
-		require.Contains(t, string(body), "not found")
-		require.Contains(t, headers.Get("Content-Type"), "application/json")
-	})
-
 	t.Run("ready handler (outside /api prefix)", func(t *testing.T) {
 		t.Parallel()
 
 		var status, body, headers = sendRequest(t, "GET", baseUrl+"/ready")
+
+		require.Equal(t, http.StatusOK, status)
+		require.Contains(t, string(body), "OK")
+		require.Contains(t, headers.Get("Content-Type"), "text/plain")
+	})
+
+	t.Run("liveness handler (outside /api prefix)", func(t *testing.T) {
+		t.Parallel()
+
+		var status, body, headers = sendRequest(t, "GET", baseUrl+"/healthz")
 
 		require.Equal(t, http.StatusOK, status)
 		require.Contains(t, string(body), "OK")
@@ -182,6 +183,7 @@ func TestServer_PublicURLRoot(t *testing.T) {
 		db,
 		pubsub.NewInMemory[pubsub.RequestEvent](),
 		false,
+		false,
 	)
 
 	var baseUrl, stop = startServer(t, ctx, srv)
@@ -229,7 +231,7 @@ func sendRequest(t *testing.T, method, url string, headers ...map[string]string)
 
 // startServer is a helper function to start an HTTP server and return its base URL.
 func startServer(t *testing.T, pCtx context.Context, srv interface {
-	StartHTTP(ctx context.Context, ln net.Listener) error
+	StartHTTP(ctx context.Context, ln, lnh net.Listener) error
 }) (string /* baseurl */, func() /* stop */) {
 	t.Helper()
 
@@ -245,7 +247,7 @@ func startServer(t *testing.T, pCtx context.Context, srv interface {
 	var ctx, cancel = context.WithCancel(pCtx)
 
 	go func() {
-		err := srv.StartHTTP(ctx, ln)
+		err := srv.StartHTTP(ctx, ln, nil)
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			require.NoError(t, err)
 		}

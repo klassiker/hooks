@@ -25,13 +25,12 @@ func New(log *zap.Logger, skipper func(*http.Request) bool) func(http.Handler) h
 				const requestIdHeader, traceIdHeader = "X-Request-Id", "X-Trace-Id"
 
 				var fields = []zap.Field{
-					zap.String("useragent", r.UserAgent()),
+					//zap.String("useragent", r.UserAgent()),
 					zap.String("host", r.Host),
 					zap.String("method", r.Method),
 					zap.String("url", r.URL.String()),
 					zap.String("content type", w.Header().Get("Content-Type")),
 					zap.String("remote addr", r.RemoteAddr),
-					zap.String("method", r.Method),
 					zap.Duration("duration", time.Since(now).Round(time.Microsecond)),
 				}
 

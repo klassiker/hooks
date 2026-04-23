@@ -32,9 +32,9 @@ export default defineConfig({
         app: join(rootDir, 'index.html'), // the default entry point
       },
       output: {
-        entryFileNames: 'js/[name]-[hash].js',
-        chunkFileNames: 'js/[name]-[hash].js',
-        assetFileNames: 'assets/[name]-[hash].[ext]',
+        entryFileNames: 'static/js/[name]-[hash].js',
+        chunkFileNames: 'static/js/[name]-[hash].js',
+        assetFileNames: 'static/assets/[name]-[hash].[ext]',
       },
     },
     sourcemap: isWatchMode,
