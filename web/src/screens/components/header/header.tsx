@@ -8,7 +8,6 @@ import {
   IconCirclePlusFilled,
   IconCopy,
   IconHelpHexagonFilled,
-  IconRefreshAlert,
   IconUsersGroup,
 } from '@tabler/icons-react'
 import React, { useCallback } from 'react'

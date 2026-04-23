@@ -107,33 +107,6 @@ export class Client {
   }
 
   /**
-   * Returns the latest available version of the app.
-   *
-   * @throws {APIError}
-   */
-  async latestVersion(force: boolean = false): Promise<Readonly<SemVer>> {
-    if (this.cache.latestVersion && !force) {
-      return this.cache.latestVersion
-    }
-
-    const { data, response } = await this.api.GET('/api/version/latest', { priority: 'low' })
-
-    if (data) {
-      const version = semverParse(semverCoerce(data.version))
-
-      if (!version) {
-        throw new APIErrorUnknown({ message: `Failed to parse the latest version value: ${data.version}`, response })
-      }
-
-      this.cache.latestVersion = Object.freeze(version)
-
-      return this.cache.latestVersion
-    }
-
-    throw new APIErrorUnknown({ message: response.statusText, response })
-  }
-
-  /**
    * Returns the app settings.
    *
    * @throws {APIError}
