@@ -1,3 +1,3 @@
 package version
 
-var Version = "v2.3.0@hooks"
+var Version = "v0.0.0@local"
