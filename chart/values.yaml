@@ -92,6 +92,16 @@ deployment:
   # items: {type: object, properties: {mountPath: {type: string}, name: {type: string}, readOnly: {type: boolean}, subPath: {type: string}}}
   # @schema
   volumeMounts: [] # supports templating
+  # --- If given, creates a PersistentVolumeClaim for the given storageClassName and mounts it at /data
+  # @schema
+  # type: [string, null]
+  # @schema
+  storageClassName: null
+  # --- Storage size for the PersistentVolumeClaim
+  # @schema
+  # type: string
+  # @schema
+  storageSize: "1Gi"
   # -- Node selector for pod assignment, more information can be found here:
   #    https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
   # @schema
@@ -152,6 +162,11 @@ service:
   # maximum: 65535
   # @schema
   hook: 8091
+  # -- The IP address to assign to the service
+  # @schema
+  # type: [string, null]
+  # @schema
+  clusterIP: null
 
 ingress:
   # -- Enable ingress

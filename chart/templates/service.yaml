@@ -12,6 +12,9 @@ spec:
   {{- with .externalName }}
   externalName: {{ . }}
   {{- end }}
+  {{- with .clusterIP }}
+  clusterIP: {{ . }}
+  {{- end }}
   ports:
     - name: http
       port: {{ .port }}

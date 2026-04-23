@@ -299,6 +299,16 @@
           "required": [],
           "type": "object"
         },
+        "storageClassName": {
+          "required": [],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "storageSize": {
+          "type": "string"
+        },
         "tolerations": {
           "items": {
             "properties": {
@@ -500,6 +510,13 @@
     },
     "service": {
       "properties": {
+        "clusterIP": {
+          "required": [],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "enabled": {
           "type": "boolean"
         },

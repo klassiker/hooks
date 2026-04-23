@@ -1,6 +1,6 @@
 {{- if .Values.deployment.enabled }}
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: {{ include "hooks.fullname" . }}
   namespace: {{ template "hooks.namespace" . }}
@@ -8,6 +8,7 @@ metadata:
     {{- include "hooks.commonLabels" . | nindent 4 }}
 spec:
   {{- with .Values.deployment }}
+  serviceName: {{ include "hooks.fullname" $ }}
   replicas: {{ .replicas | default 1 }}
   selector:
     matchLabels:
@@ -28,6 +29,10 @@ spec:
       {{- with .imagePullSecrets }}
       imagePullSecrets:
         {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
+      {{- if .securityContext.runAsUser }}
+      securityContext:
+        fsGroup: {{ .securityContext.runAsUser }}
       {{- end }}
       containers:
         - name: {{ include "hooks.fullname" $ }}
@@ -130,9 +135,12 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-
-          {{- with .volumeMounts }}
           volumeMounts:
+          {{- if ne .storageClassName nil }}
+            - name: data
+              mountPath: /data
+          {{- end }}
+          {{- with .volumeMounts }}
             {{- tpl (toYaml .) $ | nindent 12 }}
           {{- end }}
 
@@ -155,5 +163,17 @@ spec:
       tolerations:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
+
+  {{- if ne .storageClassName nil }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: {{ .storageClassName }}
+        resources:
+          requests:
+            storage: {{ .storageSize }}
+  {{- end }}
   {{- end }}
 {{- end }}
