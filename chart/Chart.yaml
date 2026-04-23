@@ -5,8 +5,8 @@ name: hooks
 description: Self-Hosted WebHooks
 
 type: application
-version: 0.0.0 # will be replaced by the release workflow
-appVersion: 0.0.0 # will be replaced by the release workflow
+version: 0.0.1
+appVersion: v2.3.0
 home: https://github.com/klassiker/hooks
 sources: [https://github.com/klassiker/hooks]
 keywords: [webhook, tester, http, webhooks, testing, tool]

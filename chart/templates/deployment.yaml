@@ -1,13 +1,11 @@
 {{- if .Values.deployment.enabled }}
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
   name: {{ include "hooks.fullname" . }}
   namespace: {{ template "hooks.namespace" . }}
   labels:
     {{- include "hooks.commonLabels" . | nindent 4 }}
-
 spec:
   {{- with .Values.deployment }}
   replicas: {{ .replicas | default 1 }}

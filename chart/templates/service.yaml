@@ -1,13 +1,11 @@
 {{- if .Values.service.enabled }}
 apiVersion: v1
 kind: Service
-
 metadata:
   name: {{ include "hooks.fullname" . }}
   namespace: {{ template "hooks.namespace" . }}
   labels:
     {{- include "hooks.commonLabels" . | nindent 4 }}
-
 spec:
   {{- with .Values.service }}
   type: {{ .type }}

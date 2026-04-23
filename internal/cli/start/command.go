@@ -194,7 +194,7 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 		maxRequestPayloadSizeFlag = cli.UintFlag{
 			Name:     "max-request-body-size",
 			Usage:    "maximal webhook request body size (in bytes), zero means unlimited",
-			Value:    0,
+			Value:    2 * 1024 * 1024, // default: 2 MiB
 			Sources:  cli.EnvVars("MAX_REQUEST_BODY_SIZE"),
 			OnlyOnce: true,
 			Validator: func(n uint) error {
