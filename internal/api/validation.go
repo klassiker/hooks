@@ -1,4 +1,4 @@
-package openapi
+package api
 
 import "github.com/google/uuid"
 

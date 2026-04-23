@@ -14,8 +14,8 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/config"
-	"github.com/klassiker/hooks/internal/http/openapi"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
 )
@@ -210,8 +210,8 @@ func shouldCaptureRequest(r *http.Request) (string, bool) {
 
 	var clean = strings.TrimLeft(r.URL.Path, "/")
 
-	if len(clean) >= openapi.UUIDLength && openapi.IsValidUUID(clean[:openapi.UUIDLength]) {
-		return clean[:openapi.UUIDLength], true
+	if len(clean) >= api.UUIDLength && api.IsValidUUID(clean[:api.UUIDLength]) {
+		return clean[:api.UUIDLength], true
 	}
 
 	return "", false

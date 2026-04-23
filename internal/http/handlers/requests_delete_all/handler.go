@@ -3,13 +3,13 @@ package requests_delete_all
 import (
 	"context"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (
-	sID = openapi.SessionUUIDInPath
+	sID = api.SessionUUIDInPath
 
 	Handler struct {
 		appCtx context.Context
@@ -22,7 +22,7 @@ func New(appCtx context.Context, db storage.Storage, pub pubsub.Publisher[pubsub
 	return &Handler{appCtx: appCtx, db: db, pub: pub}
 }
 
-func (h *Handler) Handle(ctx context.Context, sID sID) (*openapi.SuccessfulOperationResponse, error) {
+func (h *Handler) Handle(ctx context.Context, sID sID) (*api.SuccessfulOperationResponse, error) {
 	if err := h.db.DeleteAllRequests(ctx, sID.String()); err != nil {
 		return nil, err
 	}
@@ -32,5 +32,5 @@ func (h *Handler) Handle(ctx context.Context, sID sID) (*openapi.SuccessfulOpera
 		return nil, err
 	}
 
-	return &openapi.SuccessfulOperationResponse{Success: true}, nil
+	return &api.SuccessfulOperationResponse{Success: true}, nil
 }

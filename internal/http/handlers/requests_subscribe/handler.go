@@ -11,13 +11,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (
-	sID = openapi.SessionUUIDInPath
+	sID = api.SessionUUIDInPath
 
 	Handler struct {
 		db       storage.Storage
@@ -111,17 +111,17 @@ func (h *Handler) writer(ctx context.Context, ws *websocket.Conn, sub <-chan pub
 			}
 
 			var (
-				action  openapi.RequestEventAction
-				request *openapi.RequestEventRequest
+				action  api.RequestEventAction
+				request *api.RequestEventRequest
 			)
 
 			switch r.Action {
 			case pubsub.RequestActionCreate:
-				action = openapi.RequestEventActionCreate
+				action = api.RequestEventActionCreate
 			case pubsub.RequestActionDelete:
-				action = openapi.RequestEventActionDelete
+				action = api.RequestEventActionDelete
 			case pubsub.RequestActionClear:
-				action = openapi.RequestEventActionClear
+				action = api.RequestEventActionClear
 			default:
 				continue // skip the unknown action
 			}
@@ -132,12 +132,12 @@ func (h *Handler) writer(ctx context.Context, ws *websocket.Conn, sub <-chan pub
 					continue
 				}
 
-				var rHeaders = make([]openapi.HttpHeader, len(r.Request.Headers))
+				var rHeaders = make([]api.HttpHeader, len(r.Request.Headers))
 				for i, header := range r.Request.Headers {
 					rHeaders[i].Name, rHeaders[i].Value = header.Name, header.Value
 				}
 
-				request = &openapi.RequestEventRequest{
+				request = &api.RequestEventRequest{
 					Uuid:                rID,
 					CapturedAtUnixMilli: r.Request.CreatedAtUnixMilli,
 					ClientAddress:       r.Request.ClientAddr,
@@ -148,7 +148,7 @@ func (h *Handler) writer(ctx context.Context, ws *websocket.Conn, sub <-chan pub
 			}
 
 			// write the response to the client
-			if err := ws.WriteJSON(openapi.RequestEvent{Action: action, Request: request}); err != nil {
+			if err := ws.WriteJSON(api.RequestEvent{Action: action, Request: request}); err != nil {
 				return fmt.Errorf("failed to write the message: %w", err)
 			}
 

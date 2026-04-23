@@ -17,10 +17,9 @@ install: ## Install dependencies
 	test -d ./web/node_modules || docker compose run $(DC_RUN_ARGS) app npm --prefix ./web install --no-audit
 	command -v go >/dev/null 2>&1 && go mod download || true
 
-generate: install ## Run code generation
-	docker compose run $(DC_RUN_ARGS) app go generate -skip readme ./...
-	docker compose run $(DC_RUN_ARGS) app npm --prefix ./web run generate
-	docker compose run $(DC_RUN_ARGS) app go generate -run readme ./...
+generate:
+	# go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.6.0
+	go generate ./...
 
 node-build: install ## Build the frontend
 	docker compose run $(DC_RUN_ARGS) app npm --prefix ./web run build

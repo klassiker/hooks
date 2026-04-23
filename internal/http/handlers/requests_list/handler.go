@@ -9,25 +9,25 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (
-	sID = openapi.SessionUUIDInPath
+	sID = api.SessionUUIDInPath
 
 	Handler struct{ db storage.Storage }
 )
 
 func New(db storage.Storage) *Handler { return &Handler{db: db} }
 
-func (h *Handler) Handle(ctx context.Context, sID sID) (*openapi.CapturedRequestsListResponse, error) {
+func (h *Handler) Handle(ctx context.Context, sID sID) (*api.CapturedRequestsListResponse, error) {
 	rList, lErr := h.db.GetAllRequests(ctx, sID.String())
 	if lErr != nil {
 		return nil, lErr
 	}
 
-	var list = make([]openapi.CapturedRequest, 0, len(rList))
+	var list = make([]api.CapturedRequest, 0, len(rList))
 
 	for rID, r := range rList {
 		rUUID, pErr := uuid.Parse(rID)
@@ -35,12 +35,12 @@ func (h *Handler) Handle(ctx context.Context, sID sID) (*openapi.CapturedRequest
 			return nil, fmt.Errorf("failed to parse request UUID: %w", pErr)
 		}
 
-		var rHeaders = make([]openapi.HttpHeader, len(r.Headers))
+		var rHeaders = make([]api.HttpHeader, len(r.Headers))
 		for i, header := range r.Headers {
 			rHeaders[i].Name, rHeaders[i].Value = header.Name, header.Value
 		}
 
-		list = append(list, openapi.CapturedRequest{
+		list = append(list, api.CapturedRequest{
 			CapturedAtUnixMilli:  r.CreatedAtUnixMilli,
 			ClientAddress:        r.ClientAddr,
 			Headers:              rHeaders,
@@ -51,7 +51,7 @@ func (h *Handler) Handle(ctx context.Context, sID sID) (*openapi.CapturedRequest
 		})
 
 		// sort the list by the captured time from newest to oldest
-		slices.SortFunc(list, func(a, b openapi.CapturedRequest) int {
+		slices.SortFunc(list, func(a, b api.CapturedRequest) int {
 			return int(b.CapturedAtUnixMilli - a.CapturedAtUnixMilli)
 		})
 	}

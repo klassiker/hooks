@@ -1,15 +1,15 @@
 package settings_get
 
 import (
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/config"
-	"github.com/klassiker/hooks/internal/http/openapi"
 )
 
 type Handler struct{ cfg *config.AppSettings }
 
 func New(s *config.AppSettings) *Handler { return &Handler{cfg: s} }
 
-func (h *Handler) Handle() (resp openapi.SettingsResponse) {
+func (h *Handler) Handle() (resp api.SettingsResponse) {
 	resp.Limits.MaxRequestBodySize = h.cfg.MaxRequestBodySize
 	resp.Limits.MaxRequests = h.cfg.MaxRequests
 	resp.Limits.SessionTtl = uint32(h.cfg.SessionTTL.Seconds())

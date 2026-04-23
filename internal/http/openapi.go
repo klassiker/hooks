@@ -10,6 +10,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/config"
 	"github.com/klassiker/hooks/internal/http/handlers/live"
 	"github.com/klassiker/hooks/internal/http/handlers/ready"
@@ -24,40 +25,39 @@ import (
 	"github.com/klassiker/hooks/internal/http/handlers/session_get"
 	"github.com/klassiker/hooks/internal/http/handlers/settings_get"
 	"github.com/klassiker/hooks/internal/http/handlers/version"
-	"github.com/klassiker/hooks/internal/http/openapi"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
 	appVersion "github.com/klassiker/hooks/internal/version"
 )
 
 type ( // type aliases for better readability
-	sID  = openapi.SessionUUIDInPath
-	rID  = openapi.RequestUUIDInPath
-	skip = openapi.ApiSessionRequestsSubscribeParams // it doesn't matter
+	sID  = api.SessionUUIDInPath
+	rID  = api.RequestUUIDInPath
+	skip = api.ApiSessionRequestsSubscribeParams // it doesn't matter
 )
 
 type OpenAPI struct {
 	log *zap.Logger
 
 	handlers struct {
-		settingsGet        func() openapi.SettingsResponse
-		sessionCreate      func(context.Context, openapi.CreateSessionRequest) (*openapi.SessionOptionsResponse, error)
-		sessionCheckExists func(ctx context.Context, ids []openapi.UUID) (*openapi.CheckSessionExistsResponse, error)
-		sessionGet         func(context.Context, sID) (*openapi.SessionOptionsResponse, error)
-		sessionDelete      func(context.Context, sID) (*openapi.SuccessfulOperationResponse, error)
-		requestsList       func(context.Context, sID) (*openapi.CapturedRequestsListResponse, error)
-		requestsDelete     func(context.Context, sID) (*openapi.SuccessfulOperationResponse, error)
+		settingsGet        func() api.SettingsResponse
+		sessionCreate      func(context.Context, api.CreateSessionRequest) (*api.SessionOptionsResponse, error)
+		sessionCheckExists func(ctx context.Context, ids []api.UUID) (*api.CheckSessionExistsResponse, error)
+		sessionGet         func(context.Context, sID) (*api.SessionOptionsResponse, error)
+		sessionDelete      func(context.Context, sID) (*api.SuccessfulOperationResponse, error)
+		requestsList       func(context.Context, sID) (*api.CapturedRequestsListResponse, error)
+		requestsDelete     func(context.Context, sID) (*api.SuccessfulOperationResponse, error)
 		requestsSubscribe  func(context.Context, http.ResponseWriter, *http.Request, sID) error
-		requestGet         func(context.Context, sID, rID) (*openapi.CapturedRequestsResponse, error)
-		requestDelete      func(context.Context, sID, rID) (*openapi.SuccessfulOperationResponse, error)
-		appVersion         func() openapi.VersionResponse
-		appVersionLatest   func(context.Context, http.ResponseWriter) (*openapi.VersionResponse, error)
+		requestGet         func(context.Context, sID, rID) (*api.CapturedRequestsResponse, error)
+		requestDelete      func(context.Context, sID, rID) (*api.SuccessfulOperationResponse, error)
+		appVersion         func() api.VersionResponse
+		appVersionLatest   func(context.Context, http.ResponseWriter) (*api.VersionResponse, error)
 		readinessProbe     func(context.Context, http.ResponseWriter, string)
 		livenessProbe      func(http.ResponseWriter, string)
 	}
 }
 
-var _ openapi.ServerInterface = (*OpenAPI)(nil) // verify interface implementation
+var _ api.ServerInterface = (*OpenAPI)(nil) // verify interface implementation
 
 func NewOpenAPI(
 	appCtx context.Context,
@@ -91,7 +91,7 @@ func (o *OpenAPI) ApiSettings(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (o *OpenAPI) ApiSessionCreate(w http.ResponseWriter, r *http.Request) {
-	var payload openapi.CreateSessionRequest
+	var payload api.CreateSessionRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		o.errorToJson(w, err, http.StatusBadRequest)
@@ -113,7 +113,7 @@ func (o *OpenAPI) ApiSessionCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (o *OpenAPI) ApiSessionCheckExists(w http.ResponseWriter, r *http.Request) {
-	var payload openapi.CheckSessionExistsRequest
+	var payload api.CheckSessionExistsRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		o.errorToJson(w, err, http.StatusBadRequest)
@@ -311,7 +311,7 @@ func (o *OpenAPI) errorToJson(w http.ResponseWriter, err error, status int) {
 		return
 	}
 
-	if encErr := json.NewEncoder(w).Encode(openapi.ErrorResponse{Error: err.Error()}); encErr != nil {
+	if encErr := json.NewEncoder(w).Encode(api.ErrorResponse{Error: err.Error()}); encErr != nil {
 		o.log.Error("failed to encode/write error response", zap.Error(encErr))
 	}
 }

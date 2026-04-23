@@ -11,14 +11,13 @@ import (
 	"github.com/klassiker/hooks/internal/static"
 	"go.uber.org/zap"
 
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/config"
 	"github.com/klassiker/hooks/internal/http/frontend"
 	"github.com/klassiker/hooks/internal/http/middleware/logreq"
 	"github.com/klassiker/hooks/internal/http/middleware/webhook"
-	"github.com/klassiker/hooks/internal/http/openapi"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
-	"github.com/klassiker/hooks/web"
 )
 
 type Server struct {
@@ -72,7 +71,7 @@ func (s *Server) Register(
 		oAPI    = NewOpenAPI(ctx, log, rdyChk, cfg, db, pubSub) // OpenAPI server implementation
 		spa     = frontend.New(static.Dist(useLiveFrontend))    // file server for SPA (also handles 404 errors)
 		mux     = http.NewServeMux()                            // base router for the OpenAPI server
-		handler = openapi.HandlerWithOptions(oAPI, openapi.StdHTTPServerOptions{
+		handler = api.HandlerWithOptions(oAPI, api.StdHTTPServerOptions{
 			ErrorHandlerFunc: oAPI.HandleInternalError, // set error handler for internal server errors
 			BaseRouter:       mux,
 		})
@@ -92,7 +91,7 @@ func (s *Server) Register(
 	// apply middlewares
 	s.http.Handler = logreq.New(log, func(r *http.Request) bool {
 		// issue: https://github.com/tarampampam/webhook-tester/issues/575
-		return r.URL.Path == openapi.RouteLivenessProbe || r.URL.Path == openapi.RouteReadinessProbe
+		return r.URL.Path == api.RouteLivenessProbe || r.URL.Path == api.RouteReadinessProbe
 	})( // logger middleware
 		webhook.New(ctx, log.Named("webhook"), db, pubSub, cfg)( // webhook capture as a middleware
 			handler,

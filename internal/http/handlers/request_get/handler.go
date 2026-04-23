@@ -5,31 +5,31 @@ import (
 	"encoding/base64"
 	"strings"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (
-	sID = openapi.SessionUUIDInPath
-	rID = openapi.RequestUUIDInPath
+	sID = api.SessionUUIDInPath
+	rID = api.RequestUUIDInPath
 
 	Handler struct{ db storage.Storage }
 )
 
 func New(db storage.Storage) *Handler { return &Handler{db: db} }
 
-func (h *Handler) Handle(ctx context.Context, sID sID, rID rID) (*openapi.CapturedRequestsResponse, error) {
+func (h *Handler) Handle(ctx context.Context, sID sID, rID rID) (*api.CapturedRequestsResponse, error) {
 	r, rErr := h.db.GetRequest(ctx, sID.String(), rID.String())
 	if rErr != nil {
 		return nil, rErr
 	}
 
-	var rHeaders = make([]openapi.HttpHeader, len(r.Headers))
+	var rHeaders = make([]api.HttpHeader, len(r.Headers))
 	for i, header := range r.Headers {
 		rHeaders[i].Name, rHeaders[i].Value = header.Name, header.Value
 	}
 
-	return &openapi.CapturedRequestsResponse{
+	return &api.CapturedRequestsResponse{
 		CapturedAtUnixMilli:  r.CreatedAtUnixMilli,
 		ClientAddress:        r.ClientAddr,
 		Headers:              rHeaders,

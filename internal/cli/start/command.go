@@ -18,13 +18,10 @@ import (
 
 	"github.com/klassiker/hooks/internal/cli/start/healthcheck"
 	"github.com/klassiker/hooks/internal/config"
-	"github.com/klassiker/hooks/internal/encoding"
 	appHttp "github.com/klassiker/hooks/internal/http"
 	"github.com/klassiker/hooks/internal/logger"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
-	"github.com/klassiker/hooks/internal/tunnel"
-	"github.com/klassiker/hooks/internal/version"
 )
 
 type (

@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
@@ -15,12 +15,12 @@ type Handler struct{ db storage.Storage }
 
 func New(db storage.Storage) *Handler { return &Handler{db: db} }
 
-func (h *Handler) Handle(ctx context.Context, ids []openapi.UUID) (*openapi.CheckSessionExistsResponse, error) {
+func (h *Handler) Handle(ctx context.Context, ids []api.UUID) (*api.CheckSessionExistsResponse, error) {
 	var (
 		eg, egCtx = errgroup.WithContext(ctx)
 
 		mu  sync.Mutex
-		res = make(openapi.CheckSessionExistsResponse, len(ids)) // map[sID]bool
+		res = make(api.CheckSessionExistsResponse, len(ids)) // map[sID]bool
 	)
 
 	for _, id := range ids {

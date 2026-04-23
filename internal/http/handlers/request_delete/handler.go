@@ -3,14 +3,14 @@ package request_delete
 import (
 	"context"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/pubsub"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (
-	sID = openapi.SessionUUIDInPath
-	rID = openapi.RequestUUIDInPath
+	sID = api.SessionUUIDInPath
+	rID = api.RequestUUIDInPath
 
 	Handler struct {
 		appCtx context.Context
@@ -23,7 +23,7 @@ func New(appCtx context.Context, db storage.Storage, pub pubsub.Publisher[pubsub
 	return &Handler{appCtx: appCtx, db: db, pub: pub}
 }
 
-func (h *Handler) Handle(ctx context.Context, sID sID, rID rID) (*openapi.SuccessfulOperationResponse, error) {
+func (h *Handler) Handle(ctx context.Context, sID sID, rID rID) (*api.SuccessfulOperationResponse, error) {
 	// get the request from the storage to notify the subscribers
 	req, getErr := h.db.GetRequest(ctx, sID.String(), rID.String())
 	if getErr != nil {
@@ -56,5 +56,5 @@ func (h *Handler) Handle(ctx context.Context, sID sID, rID rID) (*openapi.Succes
 		return nil, err
 	}
 
-	return &openapi.SuccessfulOperationResponse{Success: true}, nil
+	return &api.SuccessfulOperationResponse{Success: true}, nil
 }

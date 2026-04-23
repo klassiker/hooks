@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/api"
 	"github.com/klassiker/hooks/internal/storage"
 )
 
@@ -16,7 +16,7 @@ type Handler struct{ db storage.Storage }
 
 func New(db storage.Storage) *Handler { return &Handler{db: db} }
 
-func (h *Handler) Handle(ctx context.Context, p openapi.CreateSessionRequest) (*openapi.SessionOptionsResponse, error) {
+func (h *Handler) Handle(ctx context.Context, p api.CreateSessionRequest) (*api.SessionOptionsResponse, error) {
 	var sHeaders = make([]storage.HttpHeader, len(p.Headers))
 	for i, header := range p.Headers {
 		sHeaders[i] = storage.HttpHeader{Name: header.Name, Value: header.Value}
@@ -47,18 +47,18 @@ func (h *Handler) Handle(ctx context.Context, p openapi.CreateSessionRequest) (*
 		return nil, fmt.Errorf("failed to parse session UUID: %w", pErr)
 	}
 
-	var rHeaders = make([]openapi.HttpHeader, len(sess.Headers))
+	var rHeaders = make([]api.HttpHeader, len(sess.Headers))
 	for i, header := range sess.Headers {
 		rHeaders[i].Name, rHeaders[i].Value = header.Name, header.Value
 	}
 
-	return &openapi.SessionOptionsResponse{
+	return &api.SessionOptionsResponse{
 		CreatedAtUnixMilli: sess.CreatedAtUnixMilli,
-		Response: openapi.SessionResponseOptions{
+		Response: api.SessionResponseOptions{
 			Delay:              uint16(sess.Delay.Seconds()),
 			Headers:            rHeaders,
 			ResponseBodyBase64: base64.StdEncoding.EncodeToString(sess.ResponseBody),
-			StatusCode:         openapi.StatusCode(sess.Code),
+			StatusCode:         api.StatusCode(sess.Code),
 		},
 		Uuid: sUUID,
 	}, nil
