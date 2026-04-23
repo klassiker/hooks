@@ -10,8 +10,6 @@ type Settings = {
   maxRequestsPerSession: number | null
   maxRequestBodySize: number | null
   sessionTTLSec: number | null
-  tunnelEnabled: boolean | null
-  tunnelUrl: URL | null
   publicUrlRoot: URL | null
 }
 
@@ -30,8 +28,6 @@ const defaults: Readonly<Settings> = {
   maxRequestsPerSession: null,
   maxRequestBodySize: null,
   sessionTTLSec: null,
-  tunnelEnabled: null,
-  tunnelUrl: null,
   publicUrlRoot: null,
 }
 

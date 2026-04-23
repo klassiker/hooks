@@ -46,12 +46,6 @@ type (
 			pubSub struct {
 				driver string // Pub/Sub driver
 			}
-			tunnel struct {
-				driver string // tunnel driver
-			}
-			ngrok struct {
-				authToken string // ngrok authentication token
-			}
 			redis struct {
 				dsn string // redis-like server DSN
 			}
@@ -68,14 +62,13 @@ type (
 const (
 	pubSubDriverMemory, pubSubDriverRedis                    = "memory", "redis"
 	storageDriverMemory, storageDriverRedis, storageDriverFS = "memory", "redis", "fs"
-	tunnelDriverNgrok                                        = "ngrok"
 )
 
 // NewCommand creates new `start` command.
 func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint:funlen
 	var cmd command
 
-	const httpCategory, tunnelCategory = "HTTP", "TUNNEL"
+	const httpCategory = "HTTP"
 
 	var (
 		httpAddrFlag = cli.StringFlag{
@@ -231,35 +224,6 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 				}
 			},
 		}
-		tunnelDriverFlag = cli.StringFlag{
-			Name:     "tunnel-driver",
-			Category: tunnelCategory,
-			Value:    "", // no driver by default
-			Usage: "tunnel driver to expose your locally running app to the internet " +
-				"(" + strings.Join([]string{tunnelDriverNgrok}, "/") + ", empty to disable)",
-			Sources:  cli.EnvVars("TUNNEL_DRIVER"),
-			OnlyOnce: true,
-			Config:   cli.StringConfig{TrimSpace: true},
-			Validator: func(s string) error {
-				switch s {
-				case "":
-					return nil // no tunnel
-				case tunnelDriverNgrok:
-					return nil // ngrok
-				default:
-					return fmt.Errorf("wrong tunnel driver [%s]", s)
-				}
-			},
-		}
-		ngrokAuthTokenFlag = cli.StringFlag{
-			Name:     "ngrok-auth-token",
-			Category: tunnelCategory,
-			Usage: "ngrok authentication token (required for ngrok tunnel; create a new one " +
-				"at https://dashboard.ngrok.com/authtokens/new)",
-			Sources:  cli.EnvVars("NGROK_AUTHTOKEN"),
-			OnlyOnce: true,
-			Config:   cli.StringConfig{TrimSpace: true},
-		}
 		publicURLRootFlag = cli.StringFlag{
 			Name:     "public-url-root",
 			Category: httpCategory,
@@ -315,18 +279,10 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			opt.maxRequestPayloadSize = uint32(c.Uint(maxRequestPayloadSizeFlag.Name)) //nolint:gosec
 			opt.autoCreateSessions = c.Bool(autoCreateSessionsFlag.Name)
 			opt.pubSub.driver = c.String(pubSubDriverFlag.Name)
-			opt.tunnel.driver = c.String(tunnelDriverFlag.Name)
-			opt.ngrok.authToken = c.String(ngrokAuthTokenFlag.Name)
 			opt.redis.dsn = c.String(redisServerDsnFlag.Name)
 			opt.timeouts.shutdown = c.Duration(shutdownTimeoutFlag.Name)
 			opt.frontend.useLive = c.Bool(useLiveFrontendFlag.Name)
 			opt.publicURLRoot = c.String(publicURLRootFlag.Name)
-
-			if opt.tunnel.driver == tunnelDriverNgrok && opt.ngrok.authToken == "" {
-				return fmt.Errorf("ngrok authentication token (--%s or %s) is required",
-					ngrokAuthTokenFlag.Name, ngrokAuthTokenFlag.Sources.String(),
-				)
-			}
 
 			return cmd.Run(ctx, log)
 		},
@@ -343,8 +299,6 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			&maxRequestPayloadSizeFlag,
 			&autoCreateSessionsFlag,
 			&pubSubDriverFlag,
-			&tunnelDriverFlag,
-			&ngrokAuthTokenFlag,
 			&publicURLRootFlag,
 			&redisServerDsnFlag,
 			&shutdownTimeoutFlag,

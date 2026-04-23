@@ -4,7 +4,6 @@ import { notifications as notify } from '@mantine/notifications'
 import {
   IconAdjustmentsAlt,
   IconBrandGithubFilled,
-  IconBuildingTunnel,
   IconCirclePlusFilled,
   IconCopy,
   IconHelpHexagonFilled,
@@ -14,7 +13,7 @@ import React, { useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import type { SemVer } from 'semver'
 import LogoTextSvg from '~/assets/logo-text.svg'
-import { useData, useSettings } from '~/shared'
+import { useData } from '~/shared'
 import { HelpModal, NewSessionModal, SessionSwitch, UISettings } from './components'
 
 export const Header: React.FC<{
@@ -24,7 +23,6 @@ export const Header: React.FC<{
 }> = ({ currentVersion, isBurgerOpened = false, onBurgerClick = () => {} }) => {
   const clipboard = useClipboard({ timeout: 500 })
   const { webHookUrl, allSessionIDs } = useData()
-  const { tunnelEnabled, tunnelUrl } = useSettings()
   const [isNewSessionModalOpened, newSessionModalHandlers] = useDisclosure(false)
   const [isHelpModalOpened, helpModalHandlers] = useDisclosure(false)
 
@@ -66,19 +64,6 @@ export const Header: React.FC<{
             >
               Help
             </Button>
-
-            {tunnelEnabled && !!tunnelUrl && window.location.hostname !== tunnelUrl.hostname && (
-              <Button
-                variant="default"
-                size="xs"
-                leftSection={<IconBuildingTunnel size="1.3em" />}
-                component={Link}
-                to={tunnelUrl.toString()}
-                target="_blank"
-              >
-                Tunnel
-              </Button>
-            )}
           </Button.Group>
 
           <Button.Group visibleFrom="lg">

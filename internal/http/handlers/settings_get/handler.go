@@ -14,12 +14,6 @@ func (h *Handler) Handle() (resp api.SettingsResponse) {
 	resp.Limits.MaxRequests = h.cfg.MaxRequests
 	resp.Limits.SessionTtl = uint32(h.cfg.SessionTTL.Seconds())
 
-	if h.cfg.TunnelEnabled && h.cfg.TunnelURL != nil {
-		var tunnelUrl = h.cfg.TunnelURL.String()
-
-		resp.Tunnel.Enabled, resp.Tunnel.Url = true, &tunnelUrl
-	}
-
 	if h.cfg.PublicURLRoot != nil {
 		var publicUrlRoot = h.cfg.PublicURLRoot.String()
 

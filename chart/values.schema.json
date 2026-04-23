@@ -329,23 +329,6 @@
             }
           }
         },
-        "tunnel": {
-          "type": "object",
-          "properties": {
-            "driver": {
-              "oneOf": [
-                {"type": "string", "enum": ["ngrok"]},
-                {"type": "null"}
-              ]
-            },
-            "ngrokAuthToken": {
-              "oneOf": [
-                {"type": "string", "minLength": 32},
-                {"type": "null"}
-              ]
-            }
-          }
-        },
         "redis": {
           "type": "object",
           "properties": {

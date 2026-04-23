@@ -29,8 +29,6 @@ export default function DefaultLayout({ api }: { api: Client }): React.JSX.Eleme
           maxRequestsPerSession: s.limits.maxRequests,
           maxRequestBodySize: s.limits.maxRequestBodySize,
           sessionTTLSec: s.limits.sessionTTL,
-          tunnelEnabled: s.tunnel.enabled,
-          tunnelUrl: s.tunnel.url,
           publicUrlRoot: s.publicUrlRoot,
         })
       )

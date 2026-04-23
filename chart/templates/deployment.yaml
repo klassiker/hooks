@@ -80,12 +80,6 @@ spec:
             {{- if .pubsub.driver }}
             - {name: PUBSUB_DRIVER, value: "{{ .pubsub.driver }}"}
             {{- end }}
-            {{- if .tunnel.driver }}
-            - {name: TUNNEL_DRIVER, value: "{{ .tunnel.driver }}"}
-            {{- end }}
-            {{- if .tunnel.ngrokAuthToken }}
-            - {name: NGROK_AUTHTOKEN, value: "{{ .tunnel.ngrokAuthToken }}"}
-            {{- end }}
             {{- if .redis.dsn }}
             - {name: REDIS_DSN, value: "{{ .redis.dsn }}"}
             {{- end }}

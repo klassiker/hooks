@@ -243,13 +243,6 @@ export interface components {
          */
         readonly session_ttl: number
       }
-      /** @description Tunnel settings */
-      readonly tunnel: {
-        /** @example true */
-        readonly enabled: boolean
-        /** @example https://tunnel.example.com/ */
-        readonly url?: string
-      }
       /**
        * @description Public URL root override for webhook URLs
        * @example https://example.com

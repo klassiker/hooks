@@ -11,10 +11,6 @@ type AppSettings = Readonly<{
     maxRequestBodySize: number // In bytes
     sessionTTL: number // In seconds
   }>
-  tunnel: Readonly<{
-    enabled: boolean
-    url: URL | null
-  }>
   publicUrlRoot: URL | null
 }>
 
@@ -124,10 +120,6 @@ export class Client {
           maxRequests: data.limits.max_requests,
           maxRequestBodySize: data.limits.max_request_body_size,
           sessionTTL: data.limits.session_ttl, // in seconds
-        }),
-        tunnel: Object.freeze({
-          enabled: data.tunnel.enabled,
-          url: data?.tunnel.url ? new URL(data.tunnel.url) : null,
         }),
         publicUrlRoot: data?.public_url_root ? new URL(data.public_url_root.replace(/\/+$/, '')) : null,
       })

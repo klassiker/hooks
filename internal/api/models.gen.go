@@ -42,12 +42,6 @@ type AppSettings struct {
 
 	// PublicUrlRoot Public URL root override for webhook URLs
 	PublicUrlRoot *string `json:"public_url_root,omitempty"`
-
-	// Tunnel Tunnel settings
-	Tunnel struct {
-		Enabled bool    `json:"enabled"`
-		Url     *string `json:"url,omitempty"`
-	} `json:"tunnel"`
 }
 
 // Base64Encoded Base64-encoded content
