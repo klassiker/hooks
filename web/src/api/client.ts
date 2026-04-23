@@ -66,7 +66,7 @@ export class Client {
     const baseUrl: string | null = opt?.baseUrl
       ? opt.baseUrl
       : typeof window !== 'undefined' // for non-browser environments, like tests
-        ? window.location.protocol + '//' + window.location.host
+        ? window.location.protocol + '//' + window.location.host + window.location.pathname
         : null
 
     if (!baseUrl) {
@@ -323,9 +323,12 @@ export class Client {
 
     return new Promise((resolve: (closer: () => void) => void, reject: (err: Error) => void) => {
       let connected: boolean = false
+      const pathName: string = this.baseUrl.pathname.endsWith('/')
+        ? this.baseUrl.pathname.slice(0, -1)
+        : this.baseUrl.pathname
 
       try {
-        const ws = new WebSocket(`${protocol}//${this.baseUrl.host}${path.replace('{session_uuid}', sID)}`)
+        const ws = new WebSocket(`${protocol}//${this.baseUrl.host}${pathName}${path.replace('{session_uuid}', sID)}`)
 
         ws.onopen = (): void => {
           connected = true

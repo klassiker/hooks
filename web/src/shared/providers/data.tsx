@@ -767,7 +767,9 @@ export const DataProvider: React.FC<{
   // watch for the session changes and update the webhook URL
   useEffect(() => {
     if (session) {
-      const baseUrl = publicUrlRoot ? new URL(publicUrlRoot.toString()) : new URL(window.location.origin)
+      const baseUrl = publicUrlRoot
+        ? new URL(publicUrlRoot.toString())
+        : new URL(window.location.origin + window.location.pathname)
 
       if (!baseUrl.pathname.endsWith('/')) {
         baseUrl.pathname = `${baseUrl.pathname}/`

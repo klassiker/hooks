@@ -59,11 +59,7 @@ export default function DefaultLayout({ api }: { api: Client }): React.JSX.Eleme
       padding="md"
     >
       <AppShell.Header style={{ zIndex: 103 }}>
-        <Header
-          currentVersion={currentVersion}
-          isBurgerOpened={navBarIsOpened}
-          onBurgerClick={navBarHandlers.toggle}
-        />
+        <Header currentVersion={currentVersion} isBurgerOpened={navBarIsOpened} onBurgerClick={navBarHandlers.toggle} />
       </AppShell.Header>
 
       <AppShell.Navbar p="md" pr={0} style={{ zIndex: 102 }} withBorder={false} onClick={handleNavbarClick}>

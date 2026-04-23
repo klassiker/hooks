@@ -1,6 +1,6 @@
 import type React from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createHashRouter, RouterProvider } from 'react-router-dom'
 import { MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 import { CodeHighlightAdapterProvider, createHighlightJsAdapter } from '@mantine/code-highlight'
@@ -35,7 +35,7 @@ const App = (): React.JSX.Element => {
         <BrowserNotificationsProvider>
           <SettingsProvider>
             <DataProvider api={api} db={db} errHandler={console.error}>
-              <RouterProvider router={createBrowserRouter(createRoutes(api))} />
+              <RouterProvider router={createHashRouter(createRoutes(api))} />
             </DataProvider>
           </SettingsProvider>
         </BrowserNotificationsProvider>

@@ -11,6 +11,7 @@ const devServerProxyTo = process.env?.['DEV_SERVER_PROXY_TO'] || undefined
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: '',
   plugins: [react()],
   resolve: {
     alias: {
