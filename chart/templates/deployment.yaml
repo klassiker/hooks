@@ -3,17 +3,17 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: {{ include "webhook-tester.fullname" . }}
-  namespace: {{ template "webhook-tester.namespace" . }}
+  name: {{ include "hooks.fullname" . }}
+  namespace: {{ template "hooks.namespace" . }}
   labels:
-    {{- include "webhook-tester.commonLabels" . | nindent 4 }}
+    {{- include "hooks.commonLabels" . | nindent 4 }}
 
 spec:
   {{- with .Values.deployment }}
   replicas: {{ .replicas | default 1 }}
   selector:
     matchLabels:
-      {{- include "webhook-tester.selectorLabels" $ | nindent 6 }}
+      {{- include "hooks.selectorLabels" $ | nindent 6 }}
   template:
     metadata:
       {{- with .podAnnotations }}
@@ -21,7 +21,7 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "webhook-tester.commonLabels" $ | nindent 8 }}
+        {{- include "hooks.commonLabels" $ | nindent 8 }}
         {{- with .labels }}
         {{- tpl (toYaml .) $ | nindent 8 }}
         {{- end }}
@@ -32,7 +32,7 @@ spec:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       containers:
-        - name: {{ include "webhook-tester.fullname" $ }}
+        - name: {{ include "hooks.fullname" $ }}
 
           {{- with .securityContext }}
           securityContext:

@@ -7,9 +7,8 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/klassiker/hooks/internal/http/frontend"
 	"github.com/stretchr/testify/assert"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/frontend"
 )
 
 func TestHandler(t *testing.T) {

@@ -8,10 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/klassiker/hooks/internal/storage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
 )
 
 func toCloser(s storage.Storage) io.Closer {

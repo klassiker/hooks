@@ -11,9 +11,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
+	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (

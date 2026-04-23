@@ -1,20 +1,19 @@
-package web_test
+package static_test
 
 import (
 	"io/fs"
 	"testing"
 
+	"github.com/klassiker/hooks/internal/static"
 	"github.com/stretchr/testify/require"
-
-	"github.com/klassiker/hooks/web"
 )
 
 func TestDist(t *testing.T) {
 	t.Parallel()
 
 	for _, fileSystem := range []fs.FS{
-		web.Dist(true),
-		web.Dist(false),
+		static.Dist(true),
+		static.Dist(false),
 	} {
 		f, err := fileSystem.Open("index.html")
 		require.NoError(t, err)

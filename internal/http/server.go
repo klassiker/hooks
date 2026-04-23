@@ -8,16 +8,17 @@ import (
 	"strings"
 	"time"
 
+	"github.com/klassiker/hooks/internal/static"
 	"go.uber.org/zap"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/frontend"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/middleware/logreq"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/middleware/webhook"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
-	"gh.tarampamp.am/webhook-tester/v2/web"
+	"github.com/klassiker/hooks/internal/config"
+	"github.com/klassiker/hooks/internal/http/frontend"
+	"github.com/klassiker/hooks/internal/http/middleware/logreq"
+	"github.com/klassiker/hooks/internal/http/middleware/webhook"
+	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
+	"github.com/klassiker/hooks/web"
 )
 
 type Server struct {
@@ -62,16 +63,15 @@ func (s *Server) Register(
 	ctx context.Context,
 	log *zap.Logger,
 	rdyChk func(context.Context) error,
-	lastAppVer func(context.Context) (string, error),
 	cfg *config.AppSettings,
 	db storage.Storage,
 	pubSub pubsub.PubSub[pubsub.RequestEvent],
 	useLiveFrontend bool,
 ) *Server {
 	var (
-		oAPI    = NewOpenAPI(ctx, log, rdyChk, lastAppVer, cfg, db, pubSub) // OpenAPI server implementation
-		spa     = frontend.New(web.Dist(useLiveFrontend))                   // file server for SPA (also handles 404 errors)
-		mux     = http.NewServeMux()                                        // base router for the OpenAPI server
+		oAPI    = NewOpenAPI(ctx, log, rdyChk, cfg, db, pubSub) // OpenAPI server implementation
+		spa     = frontend.New(static.Dist(useLiveFrontend))    // file server for SPA (also handles 404 errors)
+		mux     = http.NewServeMux()                            // base router for the OpenAPI server
 		handler = openapi.HandlerWithOptions(oAPI, openapi.StdHTTPServerOptions{
 			ErrorHandlerFunc: oAPI.HandleInternalError, // set error handler for internal server errors
 			BaseRouter:       mux,

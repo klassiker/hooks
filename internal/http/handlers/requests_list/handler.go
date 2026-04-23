@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
+	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/storage"
 )
 
 type (

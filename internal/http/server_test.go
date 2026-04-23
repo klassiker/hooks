@@ -14,10 +14,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	appHttp "gh.tarampamp.am/webhook-tester/v2/internal/http"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
+	"github.com/klassiker/hooks/internal/config"
+	appHttp "github.com/klassiker/hooks/internal/http"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
 )
 
 func TestServer_StartHTTP(t *testing.T) {
@@ -48,7 +48,6 @@ func TestServer_StartHTTP(t *testing.T) {
 		context.Background(),
 		log,
 		func(context.Context) error { return nil },
-		func(context.Context) (string, error) { return "v1.0.0", nil },
 		&config.AppSettings{},
 		db,
 		pubsub.NewInMemory[pubsub.RequestEvent](),
@@ -144,7 +143,6 @@ func TestServer_StartHTTP(t *testing.T) {
 			{http.MethodGet, "/api/session/" + sID + "/requests/" + rID},
 			{http.MethodGet, "/api/settings"},
 			{http.MethodGet, "/api/version"},
-			{http.MethodGet, "/api/version/latest"},
 			{http.MethodDelete, "/api/session/" + sID + "/requests/" + rID},
 			{http.MethodDelete, "/api/session/" + sID + "/requests"},
 			{http.MethodDelete, "/api/session/" + sID},
@@ -180,7 +178,6 @@ func TestServer_PublicURLRoot(t *testing.T) {
 		context.Background(),
 		log,
 		func(context.Context) error { return nil },
-		func(context.Context) (string, error) { return "v1.0.0", nil },
 		&config.AppSettings{PublicURLRoot: publicURLRoot},
 		db,
 		pubsub.NewInMemory[pubsub.RequestEvent](),

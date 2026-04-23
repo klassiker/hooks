@@ -1,6 +1,6 @@
 package version
 
-import "gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
+import "github.com/klassiker/hooks/internal/http/openapi"
 
 type Handler struct{ ver string }
 

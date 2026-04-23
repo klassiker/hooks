@@ -1,4 +1,4 @@
-module gh.tarampamp.am/webhook-tester/v2
+module github.com/klassiker/hooks
 
 go 1.26
 

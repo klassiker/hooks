@@ -5,9 +5,8 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/klassiker/hooks/internal/storage"
 	"github.com/redis/go-redis/v9"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
 )
 
 func TestRedis_Session_CreateReadDelete(t *testing.T) {

@@ -7,9 +7,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/klassiker/hooks/internal/cli/start/healthcheck"
 	"github.com/stretchr/testify/assert"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/cli/start/healthcheck"
 )
 
 type httpClientFunc func(*http.Request) (*http.Response, error)

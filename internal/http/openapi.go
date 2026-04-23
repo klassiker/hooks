@@ -10,25 +10,24 @@ import (
 
 	"go.uber.org/zap"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/live"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/ready"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/request_delete"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/request_get"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/requests_delete_all"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/requests_list"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/requests_subscribe"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/session_check_exists"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/session_create"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/session_delete"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/session_get"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/settings_get"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/version"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/handlers/version_latest"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
-	appVersion "gh.tarampamp.am/webhook-tester/v2/internal/version"
+	"github.com/klassiker/hooks/internal/config"
+	"github.com/klassiker/hooks/internal/http/handlers/live"
+	"github.com/klassiker/hooks/internal/http/handlers/ready"
+	"github.com/klassiker/hooks/internal/http/handlers/request_delete"
+	"github.com/klassiker/hooks/internal/http/handlers/request_get"
+	"github.com/klassiker/hooks/internal/http/handlers/requests_delete_all"
+	"github.com/klassiker/hooks/internal/http/handlers/requests_list"
+	"github.com/klassiker/hooks/internal/http/handlers/requests_subscribe"
+	"github.com/klassiker/hooks/internal/http/handlers/session_check_exists"
+	"github.com/klassiker/hooks/internal/http/handlers/session_create"
+	"github.com/klassiker/hooks/internal/http/handlers/session_delete"
+	"github.com/klassiker/hooks/internal/http/handlers/session_get"
+	"github.com/klassiker/hooks/internal/http/handlers/settings_get"
+	"github.com/klassiker/hooks/internal/http/handlers/version"
+	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
+	appVersion "github.com/klassiker/hooks/internal/version"
 )
 
 type ( // type aliases for better readability
@@ -64,7 +63,6 @@ func NewOpenAPI(
 	appCtx context.Context,
 	log *zap.Logger,
 	rdyChecker func(context.Context) error,
-	lastAppVer func(context.Context) (string, error),
 	cfg *config.AppSettings,
 	db storage.Storage,
 	pubSub pubsub.PubSub[pubsub.RequestEvent],
@@ -81,8 +79,7 @@ func NewOpenAPI(
 	si.handlers.requestsSubscribe = requests_subscribe.New(db, pubSub).Handle
 	si.handlers.requestGet = request_get.New(db).Handle
 	si.handlers.requestDelete = request_delete.New(appCtx, db, pubSub).Handle
-	si.handlers.appVersion = version.New(appVersion.Version()).Handle
-	si.handlers.appVersionLatest = version_latest.New(lastAppVer).Handle
+	si.handlers.appVersion = version.New(appVersion.Version).Handle
 	si.handlers.readinessProbe = ready.New(rdyChecker).Handle
 	si.handlers.livenessProbe = live.New().Handle
 

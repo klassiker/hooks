@@ -2,11 +2,10 @@ package pubsub
 
 import (
 	"context"
+	"encoding/json"
 	"sync"
 
 	"github.com/redis/go-redis/v9"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/encoding"
 )
 
 type redisClient interface {
@@ -16,7 +15,6 @@ type redisClient interface {
 
 type Redis[T any] struct {
 	client redisClient
-	encDec encoding.EncoderDecoder
 }
 
 var ( // ensure interface implementation
@@ -26,8 +24,8 @@ var ( // ensure interface implementation
 
 const redisTopicPrefix = "webhook-tester-v2:pubsub:"
 
-func NewRedis[T any](c redisClient, encDec encoding.EncoderDecoder) *Redis[T] {
-	return &Redis[T]{client: c, encDec: encDec}
+func NewRedis[T any](c redisClient) *Redis[T] {
+	return &Redis[T]{client: c}
 }
 
 func (ps *Redis[T]) Subscribe(ctx context.Context, topic string) (_ <-chan T, unsubscribe func(), _ error) {
@@ -57,7 +55,7 @@ func (ps *Redis[T]) Subscribe(ctx context.Context, topic string) (_ <-chan T, un
 
 				var event T
 
-				if err := ps.encDec.Decode([]byte(msg.Payload), &event); err != nil {
+				if err := json.Unmarshal([]byte(msg.Payload), &event); err != nil {
 					continue
 				}
 
@@ -84,7 +82,7 @@ func (ps *Redis[T]) Subscribe(ctx context.Context, topic string) (_ <-chan T, un
 }
 
 func (ps *Redis[T]) Publish(ctx context.Context, topic string, event T) error {
-	data, mErr := ps.encDec.Encode(event)
+	data, mErr := json.Marshal(event)
 	if mErr != nil {
 		return mErr
 	}

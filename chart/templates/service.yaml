@@ -3,10 +3,10 @@ apiVersion: v1
 kind: Service
 
 metadata:
-  name: {{ include "webhook-tester.fullname" . }}
-  namespace: {{ template "webhook-tester.namespace" . }}
+  name: {{ include "hooks.fullname" . }}
+  namespace: {{ template "hooks.namespace" . }}
   labels:
-    {{- include "webhook-tester.commonLabels" . | nindent 4 }}
+    {{- include "hooks.commonLabels" . | nindent 4 }}
 
 spec:
   {{- with .Values.service }}
@@ -20,6 +20,6 @@ spec:
       targetPort: http
       protocol: TCP
   selector:
-    {{- include "webhook-tester.selectorLabels" $ | nindent 4 }}
+    {{- include "hooks.selectorLabels" $ | nindent 4 }}
   {{- end }}
 {{- end }}

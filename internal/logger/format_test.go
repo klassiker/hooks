@@ -4,9 +4,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/klassiker/hooks/internal/logger"
 	"github.com/stretchr/testify/require"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/logger"
 )
 
 func TestFormat_String(t *testing.T) {

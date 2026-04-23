@@ -3,7 +3,6 @@ info:
   title: WebHook Tester
   description: The powerful tool to test webhooks and not only
   version: 0.3.0
-  contact: {name: tarampampam, url: 'https://github.com/tarampampam'}
 
 servers:
   - {url: '/', description: Current server}
@@ -142,15 +141,6 @@ paths:
       operationId: apiAppVersion
       responses:
         '200': {$ref: '#/components/responses/VersionResponse'}
-
-  /api/version/latest:
-    get:
-      summary: Get the latest app version
-      tags: [api]
-      operationId: apiAppVersionLatest
-      responses:
-        '200': {$ref: '#/components/responses/VersionResponse'}
-        '5XX': {$ref: '#/components/responses/ErrorResponse'} # Server error
 
   /ready:
     get:

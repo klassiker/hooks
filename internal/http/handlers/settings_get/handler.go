@@ -1,8 +1,8 @@
 package settings_get
 
 import (
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/config"
+	"github.com/klassiker/hooks/internal/http/openapi"
 )
 
 type Handler struct{ cfg *config.AppSettings }

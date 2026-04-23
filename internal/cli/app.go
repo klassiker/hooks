@@ -8,12 +8,10 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/cli/start"
-	"gh.tarampamp.am/webhook-tester/v2/internal/logger"
-	"gh.tarampamp.am/webhook-tester/v2/internal/version"
+	"github.com/klassiker/hooks/internal/cli/start"
+	"github.com/klassiker/hooks/internal/logger"
+	"github.com/klassiker/hooks/internal/version"
 )
-
-//go:generate go run app_readme.go
 
 // NewApp creates new console application.
 func NewApp() *cli.Command {
@@ -78,7 +76,7 @@ func NewApp() *cli.Command {
 		Commands: []*cli.Command{
 			start.NewCommand(log, defaultHttpPort),
 		},
-		Version: fmt.Sprintf("%s (%s)", version.Version(), runtime.Version()),
+		Version: fmt.Sprintf("%s (%s)", version.Version, runtime.Version()),
 		Flags: []cli.Flag{ // global flags
 			&logLevelFlag,
 			&logFormatFlag,

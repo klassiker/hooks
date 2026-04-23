@@ -64,7 +64,7 @@ RUN --mount=type=bind,from=frontend,source=/src/web/dist,target=/src/web/dist \
     && CGO_ENABLED=0 go build \
       -trimpath \
       -buildvcs=false \
-      -ldflags "-s -w -X gh.tarampamp.am/webhook-tester/v2/internal/version.version=${APP_VERSION}" \
+      -ldflags "-s -w -X github.com/klassiker/hooks/internal/version.Version=${APP_VERSION}" \
       -o ./app \
       ./cmd/webhook-tester/ \
     && ./app --version \
@@ -85,11 +85,11 @@ ARG APP_VERSION="undefined@docker"
 
 LABEL \
     # Docs: <https://github.com/opencontainers/image-spec/blob/master/annotations.md>
-    org.opencontainers.image.title="webhook-tester" \
+    org.opencontainers.image.title="hooks" \
     org.opencontainers.image.description="Test your HTTP webhooks using friendly web UI" \
-    org.opencontainers.image.url="https://github.com/tarampampam/webhook-tester" \
-    org.opencontainers.image.source="https://github.com/tarampampam/webhook-tester" \
-    org.opencontainers.image.vendor="tarampampam" \
+    org.opencontainers.image.url="https://github.com/klassiker/hooks" \
+    org.opencontainers.image.source="https://github.com/klassiker/hooks" \
+    org.opencontainers.image.vendor="klassiker" \
     org.opencontainers.version="$APP_VERSION" \
     org.opencontainers.image.licenses="MIT"
 

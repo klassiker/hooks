@@ -3,7 +3,7 @@ package pubsub_test
 import (
 	"testing"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
+	"github.com/klassiker/hooks/internal/pubsub"
 )
 
 func TestInMemory_Publish_and_Receive(t *testing.T) {

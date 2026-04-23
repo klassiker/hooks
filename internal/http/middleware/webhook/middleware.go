@@ -14,10 +14,10 @@ import (
 
 	"go.uber.org/zap"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	"gh.tarampamp.am/webhook-tester/v2/internal/http/openapi"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
+	"github.com/klassiker/hooks/internal/config"
+	"github.com/klassiker/hooks/internal/http/openapi"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
 )
 
 func New( //nolint:funlen,gocognit,gocyclo

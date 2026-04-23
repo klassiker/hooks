@@ -2,14 +2,13 @@ package storage
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/encoding"
 )
 
 type (
@@ -17,7 +16,6 @@ type (
 		sessionTTL  time.Duration
 		maxRequests uint32
 		client      redis.Cmdable
-		encDec      encoding.EncoderDecoder
 		timeNow     TimeFunc
 	}
 )
@@ -38,7 +36,6 @@ func NewRedis(c redis.Cmdable, sTTL time.Duration, maxReq uint32, opts ...RedisO
 		sessionTTL:  sTTL,
 		maxRequests: maxReq,
 		client:      c,
-		encDec:      encoding.JSON{},
 		timeNow:     defaultTimeFunc,
 	}
 
@@ -94,7 +91,7 @@ func (s *Redis) NewSession(ctx context.Context, session Session, id ...string) (
 
 	session.CreatedAtUnixMilli = s.timeNow().UnixMilli()
 
-	data, mErr := s.encDec.Encode(session)
+	data, mErr := json.Marshal(session)
 	if mErr != nil {
 		return "", mErr
 	}
@@ -126,7 +123,7 @@ func (s *Redis) GetSession(ctx context.Context, sID string) (*Session, error) {
 	}
 
 	var session Session
-	if uErr := s.encDec.Decode(data, &session); uErr != nil {
+	if uErr := json.Unmarshal(data, &session); uErr != nil {
 		return nil, uErr
 	}
 
@@ -213,7 +210,7 @@ func (s *Redis) NewRequest(ctx context.Context, sID string, r Request) (rID stri
 
 	rID, r.CreatedAtUnixMilli = s.newID(), now.UnixMilli()
 
-	data, mErr := s.encDec.Encode(r)
+	data, mErr := json.Marshal(r)
 	if mErr != nil {
 		return "", mErr
 	}
@@ -273,7 +270,7 @@ func (s *Redis) GetRequest(ctx context.Context, sID, rID string) (*Request, erro
 	}
 
 	var request Request
-	if uErr := s.encDec.Decode(data, &request); uErr != nil {
+	if uErr := json.Unmarshal(data, &request); uErr != nil {
 		return nil, uErr
 	}
 
@@ -327,7 +324,7 @@ func (s *Redis) GetAllRequests(ctx context.Context, sID string) (map[string]Requ
 			return nil, errors.New("unexpected data type")
 		} else {
 			var request Request
-			if uErr := s.encDec.Decode([]byte(str), &request); uErr != nil {
+			if uErr := json.Unmarshal([]byte(str), &request); uErr != nil {
 				return nil, uErr
 			}
 

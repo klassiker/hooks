@@ -20,18 +20,14 @@ import { HelpModal, NewSessionModal, SessionSwitch, UISettings } from './compone
 
 export const Header: React.FC<{
   currentVersion: SemVer | null
-  latestVersion: SemVer | null
   isBurgerOpened: boolean
   onBurgerClick: () => void
-}> = ({ currentVersion, latestVersion, isBurgerOpened = false, onBurgerClick = () => {} }) => {
+}> = ({ currentVersion, isBurgerOpened = false, onBurgerClick = () => {} }) => {
   const clipboard = useClipboard({ timeout: 500 })
   const { webHookUrl, allSessionIDs } = useData()
   const { tunnelEnabled, tunnelUrl } = useSettings()
   const [isNewSessionModalOpened, newSessionModalHandlers] = useDisclosure(false)
   const [isHelpModalOpened, helpModalHandlers] = useDisclosure(false)
-
-  const isUpdateAvailable: boolean | null =
-    currentVersion && latestVersion && currentVersion.compare(latestVersion) === -1
 
   /** Handle copying the webhook URL to the clipboard */
   const handleCopyWebhookUrl = useCallback(() => {
@@ -87,30 +83,16 @@ export const Header: React.FC<{
           </Button.Group>
 
           <Button.Group visibleFrom="lg">
-            {isUpdateAvailable && !!latestVersion ? (
-              <Button
-                variant="default"
-                size="xs"
-                leftSection={<IconRefreshAlert size="1.3em" />}
-                component={Link}
-                to={__LATEST_RELEASE_LINK__}
-                rel="preload"
-                target="_blank"
-              >
-                Update available {!!latestVersion && <>(v{latestVersion.toString()})</>}
-              </Button>
-            ) : (
-              <Button
-                variant="default"
-                size="xs"
-                leftSection={<IconBrandGithubFilled size="1.3em" />}
-                component={Link}
-                to={__GITHUB_PROJECT_LINK__}
-                target="_blank"
-              >
-                GitHub
-              </Button>
-            )}
+            <Button
+              variant="default"
+              size="xs"
+              leftSection={<IconBrandGithubFilled size="1.3em" />}
+              component={Link}
+              to="https://github.com/tarampampam/webhook-tester/releases/latest"
+              target="_blank"
+            >
+              Version {!!currentVersion && <>(v{currentVersion.toString()})</>}
+            </Button>
           </Button.Group>
         </Group>
         <Group visibleFrom="xs">

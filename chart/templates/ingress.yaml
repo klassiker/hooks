@@ -4,10 +4,10 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 
 metadata:
-  name: {{ include "webhook-tester.fullname" . }}
-  namespace: {{ template "webhook-tester.namespace" . }}
+  name: {{ include "hooks.fullname" . }}
+  namespace: {{ template "hooks.namespace" . }}
   labels:
-    {{- include "webhook-tester.commonLabels" . | nindent 4 }}
+    {{- include "hooks.commonLabels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- tpl (toYaml .) $ | nindent 4 }}
@@ -39,7 +39,7 @@ spec:
             {{- end }}
             backend:
               service:
-                name: {{ include "webhook-tester.fullname" $ }}
+                name: {{ include "hooks.fullname" $ }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}

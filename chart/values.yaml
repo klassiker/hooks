@@ -7,7 +7,7 @@ namespaceOverride: null
 
 image:
   # -- The image repository to pull from
-  repository: ghcr.io/tarampampam/webhook-tester
+  repository: ghcr.io/klassiker/hooks
   # -- Defines the image pull policy
   pullPolicy: IfNotPresent
   # -- Overrides the image tag whose default is the chart appVersion
@@ -130,14 +130,6 @@ config:
     # -- Pub/Sub driver (memory|redis)
     # @default memory
     driver: null
-
-  tunnel:
-    # -- Tunnel driver to expose your locally running app to the internet (ngrok, empty to disable)
-    # @default "" (empty)
-    driver: null
-
-    # -- Ngrok authentication token (required for ngrok tunnel driver)
-    ngrokAuthToken: null
 
   redis:
     # -- Redis-like (redis, keydb) server DSN (e.g. redis://user:pwd@127.0.0.1:6379/0)

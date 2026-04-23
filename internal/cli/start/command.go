@@ -16,15 +16,15 @@ import (
 	"github.com/urfave/cli/v3"
 	"go.uber.org/zap"
 
-	"gh.tarampamp.am/webhook-tester/v2/internal/cli/start/healthcheck"
-	"gh.tarampamp.am/webhook-tester/v2/internal/config"
-	"gh.tarampamp.am/webhook-tester/v2/internal/encoding"
-	appHttp "gh.tarampamp.am/webhook-tester/v2/internal/http"
-	"gh.tarampamp.am/webhook-tester/v2/internal/logger"
-	"gh.tarampamp.am/webhook-tester/v2/internal/pubsub"
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
-	"gh.tarampamp.am/webhook-tester/v2/internal/tunnel"
-	"gh.tarampamp.am/webhook-tester/v2/internal/version"
+	"github.com/klassiker/hooks/internal/cli/start/healthcheck"
+	"github.com/klassiker/hooks/internal/config"
+	"github.com/klassiker/hooks/internal/encoding"
+	appHttp "github.com/klassiker/hooks/internal/http"
+	"github.com/klassiker/hooks/internal/logger"
+	"github.com/klassiker/hooks/internal/pubsub"
+	"github.com/klassiker/hooks/internal/storage"
+	"github.com/klassiker/hooks/internal/tunnel"
+	"github.com/klassiker/hooks/internal/version"
 )
 
 type (
@@ -465,7 +465,7 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 	case pubSubDriverMemory:
 		pubSub = pubsub.NewInMemory[pubsub.RequestEvent]()
 	case pubSubDriverRedis:
-		pubSub = pubsub.NewRedis[pubsub.RequestEvent](rdc, encoding.JSON{})
+		pubSub = pubsub.NewRedis[pubsub.RequestEvent](rdc)
 	default:
 		return fmt.Errorf("unknown Pub/Sub driver [%s]", cmd.options.pubSub.driver)
 	}
@@ -498,7 +498,6 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 		ctx,
 		httpLog,
 		cmd.readinessChecker(rdc),
-		cmd.latestAppVersionGetter(),
 		&appSettings,
 		db,
 		pubSub,
@@ -531,27 +530,6 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 			}(), cmd.options.http.tcpPort)),
 		)
 
-		var tun tunnel.Tunneler
-
-		if cmd.options.tunnel.driver == tunnelDriverNgrok {
-			tun = tunnel.NewNgrok(cmd.options.ngrok.authToken, tunnel.WithNgrokLogger(log.Named("ngrok")))
-		}
-
-		if tun != nil {
-			defer func() { _ = tun.Close() }()
-
-			if pubUrl, err := tun.Expose(ctx, cmd.options.http.tcpPort); err != nil {
-				log.Error("Failed to start tunnel", zap.Error(err))
-			} else {
-				log.Info("Tunnel started", zap.String("url", pubUrl))
-
-				if u, uErr := url.Parse(pubUrl); uErr == nil {
-					// FIXME: concurrent write to the appSettings without mutex
-					appSettings.TunnelEnabled, appSettings.TunnelURL = true, u
-				}
-			}
-		}
-
 		if err := server.StartHTTP(ctx, httpLn); err != nil {
 			cancel() // cancel the context on error (this is critical for us)
 
@@ -582,9 +560,4 @@ func (cmd *command) readinessChecker(rdc *redis.Client) func(ctx context.Context
 
 		return rdc.Ping(ctx).Err()
 	}
-}
-
-// latestAppVersionGetter returns a function to get the latest app version.
-func (cmd *command) latestAppVersionGetter() func(ctx context.Context) (string, error) {
-	return func(ctx context.Context) (string, error) { return version.Latest(ctx) }
 }

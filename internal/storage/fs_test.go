@@ -5,9 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/klassiker/hooks/internal/storage"
 	"github.com/stretchr/testify/require"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/storage"
 )
 
 func TestFS_Session_CreateReadDelete(t *testing.T) {

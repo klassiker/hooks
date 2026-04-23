@@ -10,7 +10,7 @@ package logger_test
 //		"github.com/stretchr/testify/assert"
 //		"github.com/stretchr/testify/require"
 //
-//		"gh.tarampamp.am/webhook-tester/v2/internal/logger"
+//		"github.com/klassiker/hooks/internal/logger"
 //	)
 
 //	func TestNewDebugLevelConsoleFormat(t *testing.T) {

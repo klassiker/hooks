@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -16,8 +17,6 @@ import (
 
 	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
-
-	"gh.tarampamp.am/webhook-tester/v2/internal/encoding"
 )
 
 // FS is an implementation of the Storage interface that organizes data on the filesystem using the following structure:
@@ -33,7 +32,6 @@ type FS struct {
 	maxRequests     uint32
 	root            string
 	cleanupInterval time.Duration
-	encDec          encoding.EncoderDecoder
 	mu              sync.RWMutex
 
 	// this function returns the current time, it's used to mock the time in tests
@@ -64,7 +62,6 @@ func NewFS(root string, sessionTTL time.Duration, maxRequests uint32, opts ...FS
 		sessionTTL:      sessionTTL,
 		maxRequests:     maxRequests,
 		cleanupInterval: time.Second, // default cleanup interval
-		encDec:          encoding.JSON{},
 		timeNow:         defaultTimeFunc,
 		close:           make(chan struct{}),
 		dirPerm:         os.FileMode(0755), //nolint:mnd
@@ -288,7 +285,7 @@ func (s *FS) NewSession(ctx context.Context, session Session, id ...string) (sID
 	session.CreatedAtUnixMilli = now.UnixMilli()
 
 	// encode the session data
-	data, mErr := s.encDec.Encode(session)
+	data, mErr := json.Marshal(session)
 	if mErr != nil {
 		return "", mErr
 	}
@@ -374,7 +371,7 @@ func (s *FS) GetSession(ctx context.Context, sID string) (*Session, error) {
 
 	// decode
 	var session Session
-	if uErr := s.encDec.Decode(data, &session); uErr != nil {
+	if uErr := json.Unmarshal(data, &session); uErr != nil {
 		return nil, uErr
 	}
 
@@ -456,7 +453,7 @@ func (s *FS) NewRequest(ctx context.Context, sID string, r Request) (rID string,
 
 	rID, r.CreatedAtUnixMilli = s.newID(), now.UnixMilli()
 
-	data, mErr := s.encDec.Encode(r)
+	data, mErr := json.Marshal(r)
 	if mErr != nil {
 		return "", mErr
 	}
@@ -583,7 +580,7 @@ func (s *FS) GetRequest(ctx context.Context, sID, rID string) (*Request, error) 
 	}
 
 	var request Request
-	if uErr := s.encDec.Decode(data, &request); uErr != nil {
+	if uErr := json.Unmarshal(data, &request); uErr != nil {
 		return nil, uErr
 	}
 
@@ -647,7 +644,7 @@ func (s *FS) GetAllRequests(ctx context.Context, sID string) (map[string]Request
 			}
 
 			var request Request
-			if err := s.encDec.Decode(data, &request); err != nil {
+			if err := json.Unmarshal(data, &request); err != nil {
 				return err // decoding failed
 			}
 
