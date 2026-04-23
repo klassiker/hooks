@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"gh.tarampamp.am/webhook-tester/v2/web"
+	"github.com/klassiker/hooks/web"
 )
 
 func TestDist(t *testing.T) {
