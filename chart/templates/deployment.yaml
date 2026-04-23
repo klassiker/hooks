@@ -45,9 +45,21 @@ spec:
             - name: http
               containerPort: {{ $.Values.config.listen.port }}
               protocol: TCP
+            {{- if $.Values.config.separateWebhook }}
+            - name: hook
+              containerPort: {{ $.Values.config.listen.hook }}
+              protocol: TCP
+            {{- end }}
           env:
           {{- with $.Values.config }}
             - {name: HTTP_PORT, value: "{{ .listen.port }}"}
+            - {name: HOOK_PORT, value: "{{ .listen.hook }}"}
+            {{- if .separateWebhook }}
+            - {name: HOOKS_SEPARATE, value: "true"}
+            {{- end }}
+            {{- if .publicUrl }}
+            - {name: PUBLIC_URL_ROOT, value: "{{ .publicUrl }}"}
+            {{- end }}
             {{- if .log.level }}
             - {name: LOG_LEVEL, value: "{{ .log.level }}"}
             {{- end }}

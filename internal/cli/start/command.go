@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,7 +32,8 @@ type (
 		options struct {
 			addr string // IP (v4 or v6) address to listen on
 			http struct {
-				tcpPort uint16 // TCP port number for HTTP server
+				tcpPort  uint16 // TCP port number for HTTP server
+				hookPort uint16 // TCP port number for HOOK server
 			}
 			timeouts struct {
 				httpRead, httpWrite, httpIdle time.Duration // timeouts for HTTP(s) servers
@@ -100,6 +102,21 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 			Usage:    "HTTP server port",
 			Value:    uint(defaultHttpPort),
 			Sources:  cli.EnvVars("HTTP_PORT"),
+			OnlyOnce: true,
+			Validator: func(port uint) error {
+				if port == 0 || port > math.MaxUint16 {
+					return fmt.Errorf("wrong TCP port number [%d]", port)
+				}
+
+				return nil
+			},
+		}
+		hookPortFlag = cli.UintFlag{
+			Name:     "hook",
+			Category: httpCategory,
+			Usage:    "HOOK server port",
+			Value:    uint(defaultHttpPort) + 10,
+			Sources:  cli.EnvVars("HOOK_PORT"),
 			OnlyOnce: true,
 			Validator: func(port uint) error {
 				if port == 0 || port > math.MaxUint16 {
@@ -277,7 +294,8 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 
 			// set options
 			opt.addr = c.String(httpAddrFlag.Name)
-			opt.http.tcpPort = uint16(c.Uint(httpPortFlag.Name)) //nolint:gosec
+			opt.http.tcpPort = uint16(c.Uint(httpPortFlag.Name))  //nolint:gosec
+			opt.http.hookPort = uint16(c.Uint(hookPortFlag.Name)) //nolint:gosec
 			opt.timeouts.httpRead = c.Duration(httpReadTimeoutFlag.Name)
 			opt.timeouts.httpWrite = c.Duration(httpWriteTimeoutFlag.Name)
 			opt.timeouts.httpIdle = c.Duration(httpIdleTimeoutFlag.Name)
@@ -299,6 +317,7 @@ func NewCommand(log *zap.Logger, defaultHttpPort uint16) *cli.Command { //nolint
 		Flags: []cli.Flag{
 			&httpAddrFlag,
 			&httpPortFlag,
+			&hookPortFlag,
 			&httpReadTimeoutFlag,
 			&httpWriteTimeoutFlag,
 			&httpIdleTimeoutFlag,
@@ -477,9 +496,9 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 
 	var hookLn net.Listener
 	if cmd.options.backend.separate {
-		hookLn, httpLnErr = net.Listen("tcp", fmt.Sprintf("%s:%d", cmd.options.addr, cmd.options.http.tcpPort+1))
+		hookLn, httpLnErr = net.Listen("tcp", fmt.Sprintf("%s:%d", cmd.options.addr, cmd.options.http.hookPort))
 		if httpLnErr != nil {
-			return fmt.Errorf("HOOK port error (%s:%d): %w", cmd.options.addr, cmd.options.http.tcpPort+1, httpLnErr)
+			return fmt.Errorf("HOOK port error (%s:%d): %w", cmd.options.addr, cmd.options.http.hookPort, httpLnErr)
 		}
 	}
 
@@ -492,6 +511,7 @@ func (cmd *command) Run(parentCtx context.Context, log *zap.Logger) error { //no
 			zap.Uint16("port", cmd.options.http.tcpPort),
 			zap.String("storage", cmd.options.storage.driver),
 			zap.String("pubsub", cmd.options.pubSub.driver),
+			zap.String("hook", strconv.Itoa(int(cmd.options.http.hookPort))),
 			zap.String("open", fmt.Sprintf("http://%s:%d", func() string {
 				if addr := cmd.options.addr; addr == "0.0.0.0" || addr == "::" || strings.HasPrefix(addr, "127.") {
 					return "127.0.0.1"

@@ -145,6 +145,13 @@ service:
   # maximum: 65535
   # @schema
   port: 8081
+  # --- Sets the port for the separate backend
+  # @schema
+  # type: [integer, null]
+  # minimum: 1
+  # maximum: 65535
+  # @schema
+  hook: 8091
 
 ingress:
   # -- Enable ingress
@@ -204,6 +211,13 @@ config:
     # maximum: 65535
     # @schema
     port: 8080
+    # -- HOOK server port
+    # @schema
+    # type: integer
+    # minimum: 1
+    # maximum: 65535
+    # @schema
+    hook: 8090
 
   timeouts:
     # -- Maximum duration for reading the entire request, including the body (zero = no timeout)
@@ -274,3 +288,12 @@ config:
 
   # -- Automatically create sessions (webhooks) for incoming requests
   autoCreateSessions: false
+
+  # --- Enable separate webhook endpoint
+  separateWebhook: true
+
+  # --- Convenience for PUBLIC_URL_ROOT
+  # @schema
+  # type: [string, null]
+  # @schema
+  publicUrl: null

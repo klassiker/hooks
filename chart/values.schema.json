@@ -29,6 +29,11 @@
               ],
               "type": "string"
             },
+            "hook": {
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
             "port": {
               "maximum": 65535,
               "minimum": 1,
@@ -61,6 +66,13 @@
           "required": [],
           "type": "object"
         },
+        "publicUrl": {
+          "required": [],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "pubsub": {
           "properties": {
             "driver": {
@@ -85,6 +97,9 @@
           },
           "required": [],
           "type": "object"
+        },
+        "separateWebhook": {
+          "type": "boolean"
         },
         "storage": {
           "properties": {
@@ -492,6 +507,15 @@
           "required": [],
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "hook": {
+          "maximum": 65535,
+          "minimum": 1,
+          "required": [],
+          "type": [
+            "integer",
             "null"
           ]
         },

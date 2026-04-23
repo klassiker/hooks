@@ -93,12 +93,10 @@ func (s *Server) Register(
 		return r.URL.Path == api.RouteLivenessProbe || r.URL.Path == api.RouteReadinessProbe
 	})
 
-	var final http.Handler
+	var final http.Handler = mux
 
 	if useSeparateBackend {
 		s.hook.Handler = http.StripPrefix(os.Getenv("HOOKS_PREFIX"), logger(webhook.New(ctx, log.Named("webhook"), db, pubSub, cfg)(http.NewServeMux())))
-
-		final = mux
 	} else {
 		// webhook capture as middleware
 		final = webhook.New(ctx, log.Named("webhook"), db, pubSub, cfg)(mux)

@@ -17,6 +17,12 @@ spec:
       port: {{ .port }}
       targetPort: http
       protocol: TCP
+    {{- if $.Values.config.separateWebhook }}
+    - name: hook
+      port: {{ .hook }}
+      targetPort: hook
+      protocol: TCP
+    {{- end }}
   selector:
     {{- include "hooks.selectorLabels" $ | nindent 4 }}
   {{- end }}
